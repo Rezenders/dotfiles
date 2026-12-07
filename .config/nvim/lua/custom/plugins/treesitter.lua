@@ -7,21 +7,27 @@ function M.setup()
 
   -- Ensure basic parsers are installed
   local parsers = {
-      'bash',
-      'c',
-      'cpp',
-      'diff',
-      'html',
-      'lua',
-      'luadoc',
-      'markdown',
-      'markdown_inline',
-      'query',
-      'vim',
-      'vimdoc',
-      'latex',
-      'ruby',
-      'rust'
+    'bash',
+    'c',
+    'cpp',
+    'diff',
+    'html',
+    'lua',
+    'luadoc',
+    'markdown',
+    'markdown_inline',
+    'query',
+    'vim',
+    'vimdoc',
+    'latex',
+    'ruby',
+    'rust',
+    'css',
+    'scss',
+    'svelte',
+    'tsx',
+    'typst',
+    'vue'
   }
   require('nvim-treesitter').install(parsers)
 

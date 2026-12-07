@@ -1,6 +1,8 @@
--- Start Neovim's Yazi dock with the parent pane hidden.
-if os.getenv("NVIM_SERVER") then
-	require("toggle-pane"):entry("min-parent")
+local compact = os.getenv("YAZI_COMPACT") == "1"
+local nvim = os.getenv("NVIM_SERVER") ~= nil
+
+if compact or nvim then
+    ya.emit("plugin", { "toggle-pane", "min-parent" })
 end
 
 -- -- Always show device selection
@@ -27,3 +29,16 @@ require("starship"):setup({
     -- to have no space between the widgets.
     count_separator = " ",
 })
+
+local portal = os.getenv("YAZI_PORTAL") == "1"
+if portal then
+    Header:children_add(function()
+        return ui.Line {
+            ui.Span(" SELECT FILE "):fg("black"):bg("cyan"):bold(),
+            ui.Span(" "),
+        }
+    end, 500, Header.LEFT)
+    Status:children_add(function()
+        return ui.Span("  Space: Mark | Enter: Open"):fg("cyan")
+    end, 3300, Status.LEFT)
+end

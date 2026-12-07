@@ -22,13 +22,14 @@ function M.setup()
     open_for_directories = false,
     change_neovim_cwd_on_close = false,
     floating_window_scaling_factor = 0.9,
-    clipboard_register = '+',
+    clipboard_register = '*',
     integrations = {
       grep_in_directory = 'fzf-lua',
       grep_in_selected_files = 'fzf-lua',
     },
   }
   vim.keymap.set({ 'n', 'v' }, '<leader>-', '<Cmd>Yazi<CR>', { desc = 'Yazi at current file' })
+  vim.keymap.set({ 'n', 'v' }, '<leader>f-', '<Cmd>Yazi<CR>', { desc = 'Yazi at current file' })
   vim.keymap.set('n', '<leader>fy', '<Cmd>Yazi cwd<CR>', { desc = 'Yazi at working directory' })
   vim.keymap.set('n', '<leader>fY', '<Cmd>Yazi toggle<CR>', { desc = 'Yazi at last location' })
 
@@ -74,6 +75,21 @@ function M.setup()
       vim.opt_local.list = false
       vim.opt_local.cursorline = false
     end,
+  })
+  vim.pack.add({
+    { src = "https://github.com/antosha417/nvim-lsp-file-operations" },
+    { src = "https://github.com/nvim-neo-tree/neo-tree.nvim" },
+  })
+
+  require("lsp-file-operations").setup()
+  -- Set global defaults for all servers
+  vim.lsp.config("*", {
+    capabilities = vim.tbl_deep_extend(
+      "force",
+      vim.lsp.protocol.make_client_capabilities(),
+      -- ANY OTHER CAPABILITIES. e.g. for `blink.cmp`, etc.
+      require("lsp-file-operations").default_capabilities()
+    )
   })
 end
 

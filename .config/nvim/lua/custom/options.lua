@@ -17,7 +17,7 @@ function M.setup()
   -- Don't show the mode, since it's already in the status line
   vim.o.showmode = false
   vim.o.laststatus = 3
-  vim.o.cmdheight = 0
+  -- vim.o.cmdheight = 0
   -- Experimental message/cmdline UI: avoids "Press ENTER" prompts with cmdheight=0.
   require('vim._core.ui2').enable {}
 
@@ -101,11 +101,25 @@ function M.setup()
   -- Tell Neovim where to look for files
   -- Adding "**" makes Neovim search recursively down into subdirectories
   vim.opt.path:append("**")
+  local orig_open = vim.ui.open
+  vim.ui.open = function(path, opt)
+    local clean_path = vim.fn.expand(path:gsub("^file://", ""))
+    if vim.fn.filereadable(clean_path) == 1 then
+      vim.cmd.edit(vim.fn.fnameescape(clean_path))
+      return
+    end
+    return orig_open(path, opt)
+  end
 
   -- Tell Neovim which extensions to guess if they are missing
   -- If you type 'myfile' without '.md', Neovim will check for 'myfile.md', 'myfile.lua', etc.
   vim.opt.suffixesadd:prepend({ ".rb", ".md", ".lua", ".js", ".ts" })
 
+  -- Disable health warnings
+  vim.g.loaded_ruby_provider = 0
+  vim.g.loaded_python3_provider = 0
+  vim.g.loaded_perl_provider = 0
+  vim.g.loaded_node_provider = 0
 end
 
 return M

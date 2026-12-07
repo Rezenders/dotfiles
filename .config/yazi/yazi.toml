@@ -1,30 +1,64 @@
 [plugin]
 prepend_previewers = [
-  # Broad: any text-mimed file
-  { mime = "text/*",              run = "bat" },
-  { mime = "application/json",    run = "bat" },
-  { mime = "application/x-yaml",  run = "bat" },
-  { mime = "application/toml",    run = "bat" },
+  { url = "*.odt",  run = "office" },
+  { url = "*.ods",  run = "office" },
+  { url = "*.odp",  run = "office" },
+  { url = "*.docx", run = "office" },
+  { url = "*.xlsx", run = "office" },
+  { url = "*.pptx", run = "office" },
+  { url = "*.doc",  run = "office" },
+  { url = "*.xls",  run = "office" },
+  { url = "*.ppt",  run = "office" },
 
-  # Fallback globs for extensions that mime detection may miss
-  { url = "*.rs",       run = "bat" },
-  { url = "*.go",       run = "bat" },
-  { url = "*.py",       run = "bat" },
-  { url = "*.js",       run = "bat" },
-  { url = "*.ts",       run = "bat" },
-  { url = "*.tsx",      run = "bat" },
-  { url = "*.jsx",      run = "bat" },
-  { url = "*.lua",      run = "bat" },
-  { url = "*.sh",       run = "bat" },
-  { url = "*.c",        run = "bat" },
-  { url = "*.cpp",      run = "bat" },
-  { url = "*.h",        run = "bat" },
-  { url = "*.html",     run = "bat" },
-  { url = "*.htm",      run = "bat" },
-  { url = "*.md",       run = "bat" },
-  { url = "*.vhd",      run = "bat" },
-  { url = "*.vhdl",     run = "bat" },
-  { url = "*.v",        run = "bat" }
-  # ...add your own
+  # Markdown
+  { url = "*.md",       run = 'piper -- CLICOLOR_FORCE=1 glow -s dark -w "$w" "$1"' },
+  { url = "*.markdown", run = 'piper -- CLICOLOR_FORCE=1 glow -s dark -w "$w" "$1"' },
+
+  # Office documents
+  { mime = "application/vnd.openxmlformats-officedocument.*", run = "office" },
+  { mime = "application/vnd.oasis.opendocument.*", run = "office" },
+  { mime = "application/msword", run = "office" },
+  { mime = "application/vnd.ms-excel", run = "office" },
+  { mime = "application/vnd.ms-powerpoint", run = "office" },
+
+  # Generic text and structured data
+  { mime = "text/*",             run = "bat" },
+  { mime = "application/json",   run = "bat" },
+  { mime = "application/x-yaml", run = "bat" },
+  { mime = "application/toml",   run = "bat" },
+
+  # Source-code extension fallbacks
+  { url = "*.rs",   run = "bat" },
+  { url = "*.go",   run = "bat" },
+  { url = "*.py",   run = "bat" },
+  { url = "*.js",   run = "bat" },
+  { url = "*.ts",   run = "bat" },
+  { url = "*.tsx",  run = "bat" },
+  { url = "*.jsx",  run = "bat" },
+  { url = "*.lua",  run = "bat" },
+  { url = "*.sh",   run = "bat" },
+  { url = "*.c",    run = "bat" },
+  { url = "*.cpp",  run = "bat" },
+  { url = "*.h",    run = "bat" },
+  { url = "*.html", run = "bat" },
+  { url = "*.htm",  run = "bat" },
+  { url = "*.vhd",  run = "bat" },
+  { url = "*.vhdl", run = "bat" },
+  { url = "*.v",    run = "bat" },
 ]
 
+# Generate and cache office document previews
+prepend_preloaders = [
+  { mime = "application/vnd.openxmlformats-officedocument.*", run = "office" },
+  { mime = "application/vnd.oasis.opendocument.*", run = "office" },
+  { mime = "application/msword", run = "office" },
+  { mime = "application/vnd.ms-excel", run = "office" },
+  { mime = "application/vnd.ms-powerpoint", run = "office" },
+]
+
+[mgr]
+ratio = [7, 9, 20]
+
+[preview]
+max_width = 1920
+max_height = 1920
