@@ -7,7 +7,7 @@ function M.setup()
   })
 
   require('render-markdown').setup({
-    enabled = false, -- Start with ordinary Markdown
+    enabled = true, -- Start with rendered Markdown
 
     file_types = { 'markdown' },
 
