@@ -120,6 +120,10 @@ function M.setup()
   vim.g.loaded_python3_provider = 0
   vim.g.loaded_perl_provider = 0
   vim.g.loaded_node_provider = 0
+
+  vim.api.nvim_create_user_command("Term", function(opts)
+    vim.cmd("botright 15split | terminal " .. opts.args)
+  end, { nargs = "*" })
 end
 
 return M

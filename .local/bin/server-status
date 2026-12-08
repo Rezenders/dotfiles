@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-SERVER="redserver.local"
+SERVER="100.96.233.18"
 FALLBACK_IP="192.168.2.125"
 PORT=22
 
