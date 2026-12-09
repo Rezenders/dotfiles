@@ -113,6 +113,47 @@ function M.setup()
       end
     end,
   })
-end
+  vim.pack.add({
+      {
+          src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
+          version = "main",
+      },
+  })
+
+  require("nvim-treesitter-textobjects").setup({
+      select = {
+          lookahead = true,
+      },
+      move = {
+          set_jumps = true,
+      },
+  })
+
+  local select = require("nvim-treesitter-textobjects.select")
+  local move = require("nvim-treesitter-textobjects.move")
+
+  local objects = {
+      af = "@function.outer",
+      ["if"] = "@function.inner",
+      ac = "@class.outer",
+      ic = "@class.inner",
+      aa = "@parameter.outer",
+      ia = "@parameter.inner",
+  }
+
+  for key, capture in pairs(objects) do
+      vim.keymap.set({ "x", "o" }, key, function()
+          select.select_textobject(capture, "textobjects")
+      end)
+  end
+
+  vim.keymap.set({ "n", "x", "o" }, "]m", function()
+      move.goto_next_start("@function.outer", "textobjects")
+  end)
+
+  vim.keymap.set({ "n", "x", "o" }, "[m", function()
+      move.goto_previous_start("@function.outer", "textobjects")
+  end)
+  end
 
 return M

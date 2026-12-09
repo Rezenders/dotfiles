@@ -74,7 +74,7 @@ function M.setup()
       math = {
         enabled = true,
         latex = {
-          font_size = 'normalsize',
+          font_size = 'large',
           tpl = [[
             \documentclass[preview,border=0pt,varwidth=\maxdimen,10pt]{standalone}
             \usepackage{${packages}}
