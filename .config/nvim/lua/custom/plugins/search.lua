@@ -10,18 +10,34 @@ function M.setup()
     -- Derive fzf's own colors from the active colorscheme's highlight groups.
     fzf_colors = true,
     -- fzf's list scrollbar leaves stray '│' marks in the float as results stream in.
-    fzf_opts = { ['--no-scrollbar'] = true },
+    fzf_opts = {
+      ['--no-scrollbar'] = true,
+      ["--prompt"] = "❯ ",
+      ["--marker"] = "✓",
+      ["--pointer"] = "▌",
+      ["--info"] = "inline-right",
+    },
     keymap = {
       builtin = {
         ["<C-d>"] = "preview-page-down",
         ["<C-u>"] = "preview-page-up",
       },
     },
+    hls = {
+      dir_part = "Comment",
+      file_part = "Normal",
+      border = "Comment",
+      preview_border = "Comment",
+      path_linenr = "Comment",
+      path_colnr = "Comment",
+    },
     winopts = {
       border = 'rounded',
       width = 0.9,
       height = 0.9,
       cursorline = true,
+      -- row = 0.40,
+      -- col = 0.50,
       -- path_shorten = 2,
       title_pos = 'left',
       preview = {
@@ -31,11 +47,27 @@ function M.setup()
         vertical = 'down:40%', -- preview on bottom in medium/narrow panes
 
         title_pos = 'left',
-        scrollbar = 'float',
+        scrollbar = false,
+        border = 'rounded'
       },
+    },
+    defaults = {
+      formatter = "path.filename_first",
     },
     files = {
       formatter = 'path.dirname_first',
+      -- formatter = 'path.filename_first',
+    },
+    buffers = {
+      formatter = "path.filename_first",
+      prompt = "❯ ",
+      sort_lastused = true,
+      no_header_i = true,
+
+      fzf_opts = {
+        ["--delimiter"] = "\\] *\\x{2002}|\\x{2002}{2}",
+        ["--with-nth"] = "{2} {3..}",
+      },
     },
   }
   fzf.register_ui_select()
