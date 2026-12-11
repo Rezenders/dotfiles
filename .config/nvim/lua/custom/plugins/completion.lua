@@ -25,31 +25,21 @@ function M.setup()
   -- after LuaSnip and the LaTeX completion source are ready.
   require('blink.cmp').setup {
     keymap = {
-      -- 'default' (recommended) for mappings similar to built-in completions
-      --   <c-y> to accept ([y]es) the completion.
-      --    This will auto-import if your LSP supports it.
-      --    This will expand snippets if the LSP sent a snippet.
-      -- 'super-tab' for tab to accept
-      -- 'enter' for enter to accept
-      -- 'none' for no mappings
-      --
-      -- For an understanding of why the 'default' preset is recommended,
-      -- you will need to read `:help ins-completion`
-      --
-      -- No, but seriously. Please read `:help ins-completion`, it is really good!
-      --
-      -- All presets have the following mappings:
-      -- <tab>/<s-tab>: move to right/left of your snippet expansion
-      -- <c-space>: Open menu or open docs if already open
-      -- <c-n>/<c-p> or <up>/<down>: Select next/previous item
-      -- <c-e>: Hide menu
-      -- <c-k>: Toggle signature help
-      --
-      -- See `:help blink-cmp-config-keymap` for defining your own keymap
+      -- Ctrl-Space opens, Ctrl-N/P selects, and Ctrl-Y accepts every source.
       preset = 'default',
+      -- Finish filling in an expanded snippet before accepting another item with Tab.
+      ['<Tab>'] = { 'snippet_forward', 'select_and_accept', 'fallback' },
+    },
 
-      -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
-      --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
+    cmdline = {
+      keymap = {
+        -- Keep the same Ctrl-Space, Ctrl-N/P, and Ctrl-Y keys on the command line.
+        preset = 'cmdline',
+        -- Tab confirms an open menu here too, or opens it if needed.
+        ['<Tab>'] = { 'select_and_accept', 'show', 'fallback' },
+      },
+      -- Like Insert mode, only offer Tab acceptance when a menu is visible.
+      completion = { ghost_text = { enabled = false } },
     },
 
     appearance = {

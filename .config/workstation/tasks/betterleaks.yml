@@ -80,7 +80,7 @@
         dest: "{{ workstation_home }}/.config/git/hooks/pre-commit"
         mode: "0755"
         content: |
-          #!/bin/sh
+          #!/usr/bin/env bash
           # Managed by Ansible (~/.config/workstation)
           set -e
 
@@ -94,7 +94,13 @@
               exit 1
           fi
 
-          exec "$BETTERLEAKS" git --pre-commit --staged --redact -v
+          args=(git --pre-commit --staged --redact)
+
+          if config=$(git config --local --get betterleaks.config); then
+              args+=(--config "$config")
+          fi
+
+          exec "$BETTERLEAKS" "${args[@]}"
 
     # Append after existing includes so they cannot override the managed path.
     # Git permits repeated sections; unrelated settings remain untouched.

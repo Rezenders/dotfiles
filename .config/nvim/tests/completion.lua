@@ -35,7 +35,14 @@ assert(not added['blink.cmp'], 'Blink must remain registered by LSP, not complet
 assert(vim.deep_equal(options.luasnip, { enable_autosnippets = true }))
 assert(vim.deep_equal(options.cmp_vimtex, { bibtex_parser = { enabled = false } }))
 local blink = options['blink.cmp']
-assert(vim.deep_equal(blink.keymap, { preset = 'default' }))
+assert(blink.keymap.preset == 'default' and blink.cmdline.keymap.preset == 'cmdline',
+  'Keep Ctrl-Space, Ctrl-N/P and Ctrl-Y in both modes')
+assert(vim.deep_equal(blink.keymap['<Tab>'], { 'snippet_forward', 'select_and_accept', 'fallback' }),
+  'Insert Tab must prefer snippet navigation, then accept a completion, then fall back')
+assert(vim.deep_equal(blink.cmdline.keymap['<Tab>'], { 'select_and_accept', 'show', 'fallback' }),
+  'Command-line Tab must accept an open menu or open it, not cycle through suggestions')
+assert(blink.cmdline.completion.ghost_text.enabled == false,
+  'Tab should only confirm a visible command-line menu')
 assert(blink.appearance.nerd_font_variant == 'mono')
 assert(vim.deep_equal(blink.completion.documentation, { auto_show = true, auto_show_delay_ms = 500 }))
 assert(vim.deep_equal(blink.completion.menu.draw.treesitter, { 'lsp' }))
