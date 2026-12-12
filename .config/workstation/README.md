@@ -29,9 +29,10 @@ apt sources, and system services. Bootstrap installs prerequisites and checks ou
 dotfiles; it does not apply the playbook.
 
 Credentials, SSH keys, conversation history, browser profiles, Syncthing identities,
-GNOME settings, container data, and project directories are not copied by bootstrap
-or Ansible. GNOME shortcuts can be exported and applied separately with
-[`~/.config/gnome/shortcuts.sh`](../gnome/README.md).
+container data, and project directories are not copied by bootstrap or Ansible.
+GNOME shortcut snapshots can be exported and applied separately with
+[`~/.config/gnome/shortcuts.sh`](../gnome/README.md), or applied through Ansible
+by opting in.
 ROS, Bun, and hardware-specific tools are outside the scope of this configuration.
 
 ## Requirements
@@ -98,6 +99,7 @@ ansible-playbook ~/.config/workstation/workstation.yml -i localhost, --ask-becom
 | `install_latex` | `true` | Install the TeX Live package set |
 | `install_personal_apps` | `true` | Install Spotify, Claude Desktop, Zed, and Claude CLI |
 | `install_firefox` | `true` | Configure Mozilla apt sources, install Firefox, and replace its Snap; disabled on server |
+| `apply_gnome_shortcuts` | `false` | Back up current GNOME shortcuts and apply the saved snapshots |
 | `enable_syncthing` | `true` | Install Syncthing and enable its service |
 | `install_zoxide` | `true` | Install zoxide and initialize it in Bash |
 | `install_tdf` | `true` | Build and install the tdf terminal PDF viewer with Cargo |
@@ -145,7 +147,7 @@ commands, vendor installers, and service changes are skipped. Pi setup is deferr
 when Node.js or npm is absent. 
 
 Task tags are `repositories`, `packages`, `applications`, `tree_sitter`, `zoxide`, `tdf`, `pi`,
-`betterleaks`, `yazi`, `docker`, and `services`. Docker and Yazi require their apt sources to be
+`betterleaks`, `yazi`, `docker`, `services`, and `gnome_shortcuts`. Docker and Yazi require their apt sources to be
 configured first:
 
 ```bash
@@ -155,6 +157,21 @@ ansible-playbook ~/.config/workstation/workstation.yml -i localhost, \
 ansible-playbook ~/.config/workstation/workstation.yml -i localhost, \
   --ask-become-pass --tags pi
 ```
+
+## GNOME shortcuts
+
+The workspace-switching bindings are stored in
+[`~/.config/gnome/shortcuts/window-manager.dconf`](../gnome/shortcuts/window-manager.dconf).
+To apply them through Ansible, install `dconf-cli` and run this as your normal
+user from a GNOME desktop session:
+
+```bash
+ansible-playbook ~/.config/workstation/workstation.yml -i localhost, \
+  --tags gnome_shortcuts -e apply_gnome_shortcuts=true
+```
+
+This backs up current settings and applies all saved GNOME shortcut snapshots,
+not just the workspace bindings. Without the opt-in, Ansible skips the task.
 
 ## Tree-sitter CLI
 

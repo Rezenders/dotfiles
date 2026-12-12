@@ -84,3 +84,12 @@
     - name: Configure services
       ansible.builtin.import_tasks: tasks/services.yml
       tags: services
+
+    - name: Apply saved GNOME shortcuts
+      ansible.builtin.command:
+        argv:
+          - bash
+          - "{{ workstation_home }}/.config/gnome/shortcuts.sh"
+          - apply
+      when: apply_gnome_shortcuts | bool
+      tags: gnome_shortcuts
