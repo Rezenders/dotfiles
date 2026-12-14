@@ -134,7 +134,17 @@ function M.setup()
     Snacks.image.hover()
   end, { desc = 'Preview image or equation' })
 
-  vim.keymap.set('n', '\\', function() Snacks.explorer() end, { desc = 'Snacks explorer', silent = true })
+  vim.keymap.set('n', '\\', function()
+    local explorer = Snacks.picker.get({ source = 'explorer' })[1]
+
+    if explorer and explorer:is_focused() then
+      explorer:close()
+      return
+    end
+
+    explorer = Snacks.explorer.reveal()
+    if explorer then explorer:focus('list') end
+  end, { desc = 'Reveal or close Snacks Explorer', silent = true })
 
   -- [[ Smart Splits ]]
   vim.pack.add {
