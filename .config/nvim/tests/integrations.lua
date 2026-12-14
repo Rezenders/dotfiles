@@ -38,12 +38,18 @@ local function invoke(lhs, mode)
 end
 local kitty = require 'custom.integrations.kitty'
 assert(next(added) == nil, 'Require must not initialize integrations')
+local math_setups, markdown_setups = 0, 0
+package.loaded['custom.integrations.snacks_markdown'] = { setup = function() markdown_setups = markdown_setups + 1 end }
+package.loaded['custom.integrations.snacks_math'] = { setup = function() math_setups = math_setups + 1 end }
+vim.env.KITTY_WINDOW_ID = nil
 vim.env.KITTY_SCROLLBACK_NVIM = 'true'
 kitty.setup()
+assert(math_setups == 0 and markdown_setups == 0, 'Scrollback must not install image overrides')
 assert(not options.snacks.image.enabled and docks == 1, 'Scrollback must disable images, not docks')
 vim.env.KITTY_SCROLLBACK_NVIM = nil
 kitty.setup()
 assert(options.snacks.image.enabled and options.snacks.image.math.enabled)
+assert(math_setups == 1 and markdown_setups == 1, 'Install image overrides even without KITTY_WINDOW_ID (e.g. over SSH)')
 assert(options.snacks.image.doc.max_width == 80 and options.snacks.image.doc.max_height == 40)
 assert(options.snacks.image.doc.enabled and options.snacks.image.doc.inline, 'Keep inline document previews enabled')
 local doc = require 'snacks.image.doc'

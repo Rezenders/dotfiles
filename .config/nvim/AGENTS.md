@@ -137,6 +137,16 @@ LaTeX/plaintex deliberately retains TexLab-only async formatting, preserving
 No attached TexLab means a warning, not a different formatter. StyLua is explicitly
 installed as a Mason tool, not enabled as an LSP; Lua LS formatting remains disabled.
 
+### Markdown math in Kitty
+`lua/custom/integrations/snacks_math.lua` wraps the pinned Snacks placement methods
+at runtime when Snacks detects terminal placeholder support (including over SSH).
+Single-dollar Markdown math gets one row. A math-only `- $$…$$`
+bullet gets virtual rows below the bullet, aligned to its content indentation;
+it shrinks only if it is too wide for the narrowest window. Other display math,
+ordinary images, and `<leader>ip` hover use stock placement. The Snacks checkout
+and LaTeX template are unchanged. The render-markdown preview toggle also hides
+and restores automatic equation images; manual `<leader>ip` still works.
+
 ### Line-length guide
 `lua/custom/plugins/ui.lua` configures `m4xshen/smartcolumn.nvim`: an 80-column fallback (90 for Ruby),
 enabled for Markdown/text and disabled for help, with whole-file scope. The guide appears only
@@ -156,6 +166,8 @@ nvim --clean -l tests/navigation.lua   # search, explorer and Markdown bindings
 nvim --clean -l tests/formatting.lua   # installed Conform + StyLua/Ruff/Prettier; temp project configs and mocked Ruby/TexLab
 nvim --clean -l tests/lsp_tools.lua    # formatter installation vs actual LSP server registration
 nvim --clean -l tests/integrations.lua # Kitty/image guard, split launches, Pi/Claude mappings
+nvim --clean -l tests/snacks_math.lua # inline sizing, display bullets, and untouched placement paths
+nvim --clean -l tests/snacks_markdown.lua # preview toggle, async discovery, and manual hover
 nvim --clean -l tests/diagnostic_list.lua # diagnostic location-list filtering
 nvim --clean -l tests/ui.lua           # installed UI/editing/Git plugins; all four host/appearance combinations and live theme events
 nvim --clean -l tests/appearance.lua   # terminal response parsing, startup precedence, late UI attach and deduplication

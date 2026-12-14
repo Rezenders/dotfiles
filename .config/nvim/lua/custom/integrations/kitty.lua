@@ -88,6 +88,12 @@ function M.setup()
       },
     },
   })
+  if vim.env.KITTY_SCROLLBACK_NVIM ~= 'true' then require('custom.integrations.snacks_markdown').setup() end
+  -- Let Snacks detect placeholder support at placement time. Kitty can support
+  -- graphics even when KITTY_WINDOW_ID is not forwarded (e.g. over SSH).
+  if vim.env.KITTY_SCROLLBACK_NVIM ~= 'true' then
+    require('custom.integrations.snacks_math').setup()
+  end
   vim.keymap.set('n', '<leader>ip', function()
     Snacks.image.hover()
   end, { desc = 'Preview image or equation' })
