@@ -19,6 +19,7 @@ package.loaded['snacks.image.doc'] = {
     find_calls, find_buf, find_opts = find_calls + 1, buf, opts
     pending = function() cb(discovered) end
   end,
+  find_visible = function(_, cb) pending = function() cb(discovered) end end,
 }
 local hovered, previews = 0, 0
 _G.Snacks = { image = { hover = function() hovered = hovered + 1 end } }
@@ -59,7 +60,17 @@ assert(#matches == 2 and matches[1] == discovered[2] and matches[2] == discovere
 assert(#discovered == 3, 'Do not mutate original discovery results')
 doc.find(vim.api.nvim_get_current_buf(), function(result) matches = result end)
 pending()
-assert(matches == discovered, 'Markdown equations and images must pass through unchanged')
+assert(matches == discovered, 'Manual Markdown hover keeps both equations and images')
+local md_buf = vim.api.nvim_get_current_buf()
+vim.env.KITTY_WINDOW_ID, vim.env.TMUX = '42', nil
+doc.find_visible(md_buf, function(result) matches = result end)
+pending()
+assert(#matches == 2 and matches[1] == discovered[2] and matches[2] == discovered[3], 'Only mdrender should place Markdown math inline')
+vim.env.TMUX = 'session'
+doc.find_visible(md_buf, function(result) matches = result end)
+pending()
+assert(matches == discovered, 'Keep Snacks fallback when mdrender cannot draw graphics')
+vim.env.TMUX = nil
 doc.find(tex_buf, function(result) matches = result end)
 vim.api.nvim_buf_delete(tex_buf, { force = true })
 pending()

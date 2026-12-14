@@ -35,7 +35,7 @@ that needs it) and pinned in `nvim-pack-lock.json`. There is no lazy loading: a 
 
 - Inspect pending updates: `:lua vim.pack.update(nil, { offline = true })`
 - Update plugins: `:lua vim.pack.update()` (rewrites `nvim-pack-lock.json`)
-- Post-install build steps (LuaSnip `make install_jsregexp`, treesitter `:TSUpdate`) run
+- Post-install build steps (LuaSnip `make install_jsregexp`, mdrender `npm ci`, treesitter `:TSUpdate`) run
   from the `PackChanged` autocmd in `lua/custom/pack_hooks.lua`; add new build hooks there.
   Section 3 of `init.lua` registers it before any `vim.pack.add` calls.
 - Health check: `:checkhealth custom` (`lua/custom/health.lua`)
@@ -53,7 +53,7 @@ there is no custom plugin-directory loader. **Order matters**:
 5. `custom.plugins.search` configures Fzf-lua and its LspAttach mappings before servers start.
 6. `custom.plugins.lsp` registers Blink capabilities, merges LaTeX servers, sets up
    Mason, and enables servers. `formatting` then sets up explicit manual formatting;
-   `markdown` sets up Markview rendering. These are separate responsibilities.
+   `markdown` sets up mdrender for Markdown styling and Kitty math. These are separate responsibilities.
 7. `custom.plugins.completion` initializes LuaSnip, friendly-snippets, the LaTeX
    bridge, then Blink UI. `custom.plugins.treesitter` initializes parsers and features.
 8. `custom.plugins.linting` and `file_explorer` initialize nvim-lint and Neo-tree.
@@ -136,6 +136,13 @@ LaTeX/plaintex deliberately retains TexLab-only async formatting, preserving
 `latexFormatter = 'latexindent'` and `latexindent.modifyLineBreaks = false`.
 No attached TexLab means a warning, not a different formatter. StyLua is explicitly
 installed as a Mason tool, not enabled as an LSP; Lua LS formatting remains disabled.
+
+### Markdown preview
+`<leader>mp` toggles mdrender in the current buffer. MathJax runs locally through
+Node.js; no browser is involved. Equation graphics are enabled in Kitty outside
+tmux and scrollback. Snacks still owns ordinary inline images and `<leader>ip`
+keeps its on-demand LaTeX hover. Use `:MdRender set math.inline_size 0.85` to try
+slightly smaller inline glyphs for the current session (upstream default: 0.9).
 
 ### Line-length guide
 `lua/custom/plugins/ui.lua` configures `m4xshen/smartcolumn.nvim`: an 80-column fallback (90 for Ruby),

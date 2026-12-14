@@ -111,6 +111,10 @@
       "rev": "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d",
       "src": "https://github.com/mason-org/mason.nvim"
     },
+    "mdrender.nvim": {
+      "rev": "bda14c13090b487bcd66ef23fe10f198622f933b",
+      "src": "https://github.com/bstellato/mdrender.nvim"
+    },
     "mini.nvim": {
       "rev": "24cf4ad5840f0d092e3d8296b17eaf7026bf27f3",
       "src": "https://github.com/nvim-mini/mini.nvim"

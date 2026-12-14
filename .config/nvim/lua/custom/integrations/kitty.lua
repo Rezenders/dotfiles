@@ -14,8 +14,8 @@ function M.setup()
   vim.pack.add({
     { src = 'https://github.com/folke/snacks.nvim' },
   })
-  -- Snacks has no per-buffer math switch. Filter discovery results so both
-  -- inline and hover previews keep images, but leave TeX equations to VimTeX.
+  -- Leave TeX math to VimTeX and inline Markdown math to mdrender.
+  -- Keep Markdown math available through the explicit Snacks hover mapping.
   if not snacks_doc_filtered then
     local doc = require 'snacks.image.doc'
     local find = doc.find
@@ -27,6 +27,17 @@ function M.setup()
         end
         cb(matches)
       end, opts)
+    end
+    local find_visible = doc.find_visible
+    local markdown = require 'custom.plugins.markdown'
+    doc.find_visible = function(buf, cb)
+      return find_visible(buf, function(matches)
+        if not vim.api.nvim_buf_is_valid(buf) then return cb({}) end
+        if vim.bo[buf].filetype == 'markdown' and markdown.math_enabled() then
+          matches = vim.tbl_filter(function(match) return match.type ~= 'math' end, matches)
+        end
+        cb(matches)
+      end)
     end
     snacks_doc_filtered = true
   end

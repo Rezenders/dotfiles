@@ -1,37 +1,16 @@
--- markdown configuration, explicitly initialized from init.lua.
+-- Markdown and equation rendering inside the editor.
 local M = {}
 
+function M.math_enabled()
+  return vim.env.KITTY_WINDOW_ID ~= nil and vim.env.TMUX == nil and vim.env.KITTY_SCROLLBACK_NVIM ~= 'true'
+end
+
 function M.setup()
-  vim.pack.add({
-    'https://github.com/MeanderingProgrammer/render-markdown.nvim',
-  })
-
-  require('render-markdown').setup({
-    enabled = true, -- Start with rendered Markdown
-
-    file_types = { 'markdown' },
-
-    -- Snacks handles mathematical expressions
-    latex = {
-      enabled = false,
-    },
-
-    -- Keep the rendering relatively minimal
-    -- heading = {
-    --   sign = false,
-    -- },
-    --
-    -- code = {
-    --   sign = false,
-    -- },
-  })
-
-  vim.keymap.set('n', '<leader>mp', function()
-    require('render-markdown').toggle()
-  end, { desc = 'Toggle Markdown rendering' })
-
-  vim.keymap.set('n', '<leader>ms', '<cmd>RenderMarkdown preview<cr>',
-    { desc = 'Markdown side-by-side preview' })
-  end
+  vim.pack.add { 'https://github.com/bstellato/mdrender.nvim' }
+  require('mdrender').setup {
+    math = { enabled = M.math_enabled() },
+  }
+  vim.keymap.set('n', '<leader>mp', '<cmd>MdRender toggle<cr>', { desc = 'Toggle Markdown rendering' })
+end
 
 return M

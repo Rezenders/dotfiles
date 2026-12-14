@@ -61,9 +61,9 @@ for _, ft in ipairs { 'markdown', 'rmd', 'quarto', 'diff', 'gitcommit' } do trim
 trim('lua', 'nofile', false, 'content   ')
 trim('lua', '', true, 'content   ')
 
-local win32, make, code = false, true, 0
+local win32, make, npm, code = false, true, true, 0
 vim.fn.has = function(feature) return feature == 'win32' and win32 and 1 or 0 end
-vim.fn.executable = function(exe) return exe == 'make' and make and 1 or 0 end
+vim.fn.executable = function(exe) return ((exe == 'make' and make) or (exe == 'npm' and npm)) and 1 or 0 end
 vim.system = function(args, options)
   builds[#builds + 1] = { args = args, cwd = options.cwd }
   return { wait = function() return { code = code, stderr = 'build stderr', stdout = 'build stdout' } end }
@@ -90,4 +90,12 @@ assert(commands[#commands - 1] == 'packadd nvim-treesitter' and commands[#comman
 local count = #commands
 changed('nvim-treesitter', 'update', true)
 assert(#commands == count + 1 and commands[#commands] == 'TSUpdate')
+code = 0
+changed('mdrender.nvim', 'install', false)
+assert(vim.deep_equal(builds[#builds], { args = { 'npm', 'ci', '--no-audit', '--no-fund' }, cwd = '/test/plugin/node' }))
+local build_count = #builds
+changed('mdrender.nvim', 'delete', false)
+npm = false
+changed('mdrender.nvim', 'update', true)
+assert(#builds == build_count, 'Skip mdrender build on deletion or when npm is missing')
 print 'Core tests passed: leaders/undo/keymaps, diagnostic defaults, whitespace exclusions, file conveniences, guarded build hooks and failures'

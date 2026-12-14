@@ -34,6 +34,13 @@ function M.setup()
         return
       end
 
+      if name == 'mdrender.nvim' then
+        if vim.fn.executable 'npm' == 1 then
+          run_build(name, { 'npm', 'ci', '--no-audit', '--no-fund' }, vim.fs.joinpath(ev.data.path, 'node'))
+        end
+        return
+      end
+
       if name == 'nvim-treesitter' then
         if not ev.data.active then vim.cmd.packadd 'nvim-treesitter' end
         vim.cmd 'TSUpdate'
