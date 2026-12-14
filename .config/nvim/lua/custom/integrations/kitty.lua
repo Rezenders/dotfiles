@@ -87,6 +87,42 @@ function M.setup()
         },
       },
     },
+    explorer = {
+      enabled = true,
+      replace_netrw = true
+    },
+    picker = {
+      sources = {
+        explorer = {
+          git_status = true,
+          git_status_open = false,
+          git_untracked = true,
+          layout = {
+            preset = 'sidebar',
+            hidden = {'preview'},
+            auto_hide = { 'input' },
+            layout = {
+              width = 32,
+              min_width = 32,
+            },
+          },
+          icons = {
+            tree = {
+              vertical = '│ ',
+              middle = '├─',
+              last = '└─',
+            },
+          },
+          win = {
+            list = {
+              wo = {
+                cursorline = true,
+              },
+            },
+          },
+        },
+      },
+    },
   })
   if vim.env.KITTY_SCROLLBACK_NVIM ~= 'true' then require('custom.integrations.snacks_markdown').setup() end
   -- Let Snacks detect placeholder support at placement time. Kitty can support
@@ -97,6 +133,8 @@ function M.setup()
   vim.keymap.set('n', '<leader>ip', function()
     Snacks.image.hover()
   end, { desc = 'Preview image or equation' })
+
+  vim.keymap.set('n', '\\', function() Snacks.explorer() end, { desc = 'Snacks explorer', silent = true })
 
   -- [[ Smart Splits ]]
   vim.pack.add {

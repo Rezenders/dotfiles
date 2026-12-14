@@ -120,6 +120,23 @@ function M.setup()
       return name
     end,
   }
+  local function snacks_highlights()
+  local hl = vim.api.nvim_set_hl
+
+    hl(0, 'SnacksPickerList', { link = 'Normal' })
+    hl(0, 'SnacksPickerInput', { link = 'Normal' })
+    hl(0, 'SnacksPickerListCursorLine', { link = 'CursorLine' })
+    hl(0, 'SnacksPickerInputBorder', { link = 'WinSeparator' })
+    hl(0, 'SnacksPickerInputTitle', { link = 'Normal' })
+    hl(0, 'SnacksPickerDirectory', { link = 'Normal' })
+    hl(0, 'SnacksPickerTree', { link = 'Comment' })
+  end
+
+  vim.api.nvim_create_autocmd('ColorScheme', {
+    callback = snacks_highlights,
+  })
+
+  snacks_highlights()
 end
 
 return M
