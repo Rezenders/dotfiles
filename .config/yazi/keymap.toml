@@ -1,4 +1,9 @@
 [[mgr.prepend_keymap]]
+on = ["c", "c"]
+desc = "Copy absolute path to system clipboard"
+run = 'shell -- if [ -n "$WAYLAND_DISPLAY" ]; then printf %s "$0" | wl-copy; else printf %s "$0" | xclip -selection clipboard; fi'
+
+[[mgr.prepend_keymap]]
 on = "P"
 run = "plugin toggle-pane min-preview"
 desc = "Toggle preview pane"
