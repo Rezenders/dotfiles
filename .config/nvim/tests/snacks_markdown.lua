@@ -15,6 +15,7 @@ local inline = {
     return {
       imgs = {
         { opts = { type = 'math' }, close = function() closed = closed + 1 end },
+        { opts = { type = 'chart' }, close = function() closed = closed + 1 end },
         { opts = { type = 'image' }, close = function() error 'Must preserve ordinary images' end },
       },
     }
@@ -29,6 +30,8 @@ package.loaded['render-markdown'] = {
 }
 vim.pack.add = function() end
 require('custom.plugins.markdown').setup()
+assert(config.restart_highlighter, 'Clear previously applied Tree-sitter fence conceal marks')
+assert(vim.deep_equal(config.code.disable, { 'mermaid' }), 'Keep Mermaid fences visible without changing other code blocks')
 require('custom.integrations.snacks_markdown').setup()
 
 local buf = vim.api.nvim_get_current_buf()
@@ -40,20 +43,21 @@ vim.bo[other].filetype = 'markdown'
 enabled[other] = true
 local independent = inline.new(other)
 local matches
-local discovered = { { type = 'math' }, { type = 'image' } }
+local discovered = { { type = 'math' }, { type = 'chart' }, { type = 'image' } }
 local function discover(b)
   doc.find_visible(b, function(result) matches = result end)
 end
 
 discover(buf)
 config.on.clear { buf = buf }
-assert(closed == 0, 'A normal render also clears its old marks; math must remain visible')
+assert(closed == 0, 'A normal render clears its old marks without hiding equations or diagrams')
 enabled[buf] = false
 config.on.clear { buf = buf }
 config.on.clear { buf = buf }
-assert(closed == 1 and not instance.imgs[1] and instance.imgs[2] and independent.imgs[1])
+assert(closed == 2 and not instance.imgs[1] and not instance.imgs[2] and instance.imgs[3])
+assert(independent.imgs[1] and independent.imgs[2], 'Do not hide previews in another buffer')
 pending[buf](discovered)
-assert(#matches == 1 and matches[1] == discovered[2], 'In-flight discovery must not put math back')
+assert(#matches == 1 and matches[1] == discovered[3], 'In-flight discovery must not restore hidden previews')
 assert(doc.find == find, 'Explicit hover uses find and must stay available')
 
 discover(other)

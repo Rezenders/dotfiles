@@ -60,6 +60,29 @@ function M.setup()
     image = {
       enabled = vim.env.KITTY_SCROLLBACK_NVIM ~= 'true',
 
+      -- mmdc drives headless Chromium via puppeteer, which fails to launch under
+      -- this host's AppArmor unprivileged-userns restriction. Pass a puppeteer
+      -- config adding --no-sandbox so mermaid conversion can succeed.
+      convert = {
+        mermaid = function()
+          local theme = vim.o.background == 'light' and 'neutral' or 'dark'
+          return {
+            '-i',
+            '{src}',
+            '-o',
+            '{file}',
+            '-b',
+            'transparent',
+            '-t',
+            theme,
+            '-s',
+            '{scale}',
+            '-p',
+            vim.fn.stdpath 'config' .. '/puppeteer.json',
+          }
+        end,
+      },
+
       doc = {
         enabled = true,
         inline = true,

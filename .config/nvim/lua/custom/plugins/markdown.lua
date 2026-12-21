@@ -6,19 +6,25 @@ function M.setup()
     'https://github.com/MeanderingProgrammer/render-markdown.nvim',
   })
 
-  local function sync_math(ctx) require('custom.integrations.snacks_markdown').sync(ctx.buf) end
+  local function sync_images(ctx) require('custom.integrations.snacks_markdown').sync(ctx.buf) end
   require('render-markdown').setup({
     enabled = true, -- Start with rendered Markdown
 
     file_types = { 'markdown' },
+    -- Clear fence conceal marks made before render-markdown took over the query.
+    restart_highlighter = true,
 
     -- Snacks handles mathematical expressions
     latex = {
       enabled = false,
     },
+    code = {
+      -- Hiding the closing fence also hides Snacks' diagram rows below it.
+      disable = { 'mermaid' },
+    },
     on = {
-      clear = sync_math,
-      render = sync_math,
+      clear = sync_images,
+      render = sync_images,
     },
 
     -- Keep the rendering relatively minimal
