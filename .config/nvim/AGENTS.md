@@ -147,6 +147,15 @@ ordinary images, and `<leader>ip` hover use stock placement. The Snacks checkout
 and LaTeX template are unchanged. The render-markdown preview toggle also hides
 and restores automatic equation images; manual `<leader>ip` still works.
 
+### Logseq file graph
+`custom.integrations.logseq` attaches to Markdown under an explicit `LOGSEQ_ROOT`,
+under a graph marked with `.nvim-logseq-root` beside `pages/`, or under the
+unmarked fallback `~/git/mynotes`. An explicit root disables discovery.
+`<leader>go` follows local links or opens the namespace picker. Virtual lines show
+namespace trees and opt-in query results in the original buffer; graph-local
+outline extmarks don't rewrite files or change the Markdown parse tree. See
+`LOGSEQ_PLAN.md` for setup and `LOGSEQ_NAMESPACE_PLAN.md` for the namespace design.
+
 ### Line-length guide
 `lua/custom/plugins/ui.lua` configures `m4xshen/smartcolumn.nvim`: an 80-column fallback (90 for Ruby),
 enabled for Markdown/text and disabled for help, with whole-file scope. The guide appears only
@@ -163,6 +172,7 @@ Run from the config directory:
 nvim --clean -l tests/startup.lua      # explicit full startup sequence with mocked modules
 nvim --clean -l tests/core.lua         # options, keymaps, autocmds, guarded builds and failures
 nvim --clean -l tests/navigation.lua   # search, explorer and Markdown bindings
+nvim --clean -l tests/logseq.lua       # offline graph, extmarks, file links and mocked query API
 nvim --clean -l tests/formatting.lua   # installed Conform + StyLua/Ruff/Prettier; temp project configs and mocked Ruby/TexLab
 nvim --clean -l tests/lsp_tools.lua    # formatter installation vs actual LSP server registration
 nvim --clean -l tests/integrations.lua # Kitty/image guard, split launches, Pi/Claude mappings

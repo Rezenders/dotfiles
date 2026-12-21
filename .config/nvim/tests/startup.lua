@@ -7,7 +7,7 @@ local expected = {
   'custom.plugins.search', 'custom.plugins.lsp', 'custom.plugins.formatting',
   'custom.plugins.markdown', 'custom.plugins.completion', 'custom.plugins.treesitter',
   'custom.plugins.linting', 'custom.plugins.file_explorer', 'custom.integrations.kitty',
-  'custom.latex', 'custom.integrations.pi', 'custom.integrations.claude',
+  'custom.latex', 'custom.integrations.pi', 'custom.integrations.claude', 'custom.integrations.logseq',
 }
 local calls = {}
 for _, name in ipairs(expected) do

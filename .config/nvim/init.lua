@@ -63,3 +63,11 @@ require('custom.latex').setup()
 -- Optional Pi fork and Claude's external Kitty-pane integration.
 require('custom.integrations.pi').setup()
 require('custom.integrations.claude').setup()
+
+-- LOGSEQ INTEGRATION
+require('custom.integrations.logseq').setup {
+  root = vim.env.LOGSEQ_ROOT, -- Optional single-graph override; otherwise discover marked graphs.
+  query_enabled = vim.env.LOGSEQ_QUERY == '1',
+  display_limit = 30, -- Maximum inline rows for a namespace or query.
+  query_result_cap = 30, -- Maximum query results retained for display and picking.
+}

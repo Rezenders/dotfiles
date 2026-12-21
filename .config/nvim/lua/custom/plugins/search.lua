@@ -70,7 +70,10 @@ function M.setup()
       },
     },
   }
-  fzf.register_ui_select()
+  fzf.register_ui_select(function(opts)
+    -- Logseq query results belong to the graph and request that produced them.
+    return opts.kind == 'logseq_query' and { no_resume = true, no_hide = true } or {}
+  end)
 
   vim.pack.add { 'https://github.com/MagicDuck/grug-far.nvim' }
   require('grug-far').setup {
