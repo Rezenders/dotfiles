@@ -5,6 +5,9 @@ if compact or nvim then
     ya.emit("plugin", { "toggle-pane", "min-parent" })
 end
 
+require("smart-enter"):setup {
+    open_multi = true,
+}
 -- -- Always show device selection
 -- require("kdeconnect-send"):setup({
 --     auto_select_single = false,
