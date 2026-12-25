@@ -1,0 +1,28 @@
+---
+- name: Install the dependency for inspecting local Debian packages
+  become: true
+  ansible.builtin.apt:
+    name: xz-utils
+    state: "{{ package_state }}"
+
+- name: Create a user-owned JabRef download cache
+  ansible.builtin.file:
+    path: "{{ workstation_home }}/.cache/workstation/jabref"
+    state: directory
+    mode: "0700"
+
+- name: Download and install the pinned JabRef package
+  when: not ansible_check_mode
+  block:
+    - name: Download the JabRef 6.0 amd64 package
+      ansible.builtin.get_url:
+        url: https://github.com/JabRef/jabref/releases/download/v6.0/jabref_6.0.deb
+        checksum: sha256:f4ff105664c44dcffa59a0b0e7e7d0169eb71c690b1106cef0730feb522706be
+        dest: "{{ workstation_home }}/.cache/workstation/jabref/jabref_6.0.deb"
+        mode: "0600"
+        timeout: 120
+
+    - name: Install JabRef and resolve its dependencies with APT
+      become: true
+      ansible.builtin.apt:
+        deb: "{{ workstation_home }}/.cache/workstation/jabref/jabref_6.0.deb"

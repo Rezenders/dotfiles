@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Logseq
+Comment=Privacy-first, open-source knowledge base
+Exec="{{ workstation_home }}/Applications/Logseq.AppImage"{{ ' --no-sandbox' if logseq_disable_sandbox | bool else '' }} %u
+Icon={{ workstation_home }}/Applications/logseq.png
+Terminal=false
+Type=Application
+Categories=Office;
+MimeType=x-scheme-handler/logseq;
+StartupWMClass=Logseq

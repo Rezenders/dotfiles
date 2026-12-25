@@ -144,9 +144,27 @@ ansible-playbook ~/.config/workstation/workstation.yml -i localhost, \
 Check mode cannot fully simulate a fresh installation. New apt sources cannot be
 refreshed, so their packages may not be found. npm installations, Pi package
 commands, vendor installers, and service changes are skipped. Pi setup is deferred
-when Node.js or npm is absent. 
+when Node.js or npm is absent. Logseq icon extraction is skipped in check mode.
 
-Task tags are `repositories`, `packages`, `applications`, `tree_sitter`, `zoxide`, `tdf`, `pi`,
+The personal and work profiles install the checksum-pinned Logseq OG AppImage
+at `~/Applications/Logseq.AppImage` and create a user desktop launcher. The
+server profile skips it. To install just Logseq, run:
+
+```bash
+ansible-playbook ~/.config/workstation/workstation.yml -i localhost, \
+  --ask-become-pass --tags logseq
+```
+
+The launcher keeps Electron sandboxing enabled by default. If Logseq will not
+start because of a sandbox error and you accept the reduced isolation, add
+`-e logseq_disable_sandbox=true` to reproduce the manual `--no-sandbox` launcher.
+
+The personal and work profiles also install JabRef 6.0 from its checksum-pinned
+upstream amd64 `.deb`, with dependencies resolved by APT. The server profile
+skips it. Run with `--tags jabref` to install only JabRef. The package download
+and installation are skipped in check mode.
+
+Task tags are `repositories`, `packages`, `applications`, `logseq`, `jabref`, `tree_sitter`, `zoxide`, `tdf`, `pi`,
 `betterleaks`, `yazi`, `docker`, `services`, and `gnome_shortcuts`. Docker and Yazi require their apt sources to be
 configured first:
 
@@ -203,6 +221,11 @@ manually to request an update.
 ## Yazi file manager
 
 Yazi is installed from the [official stable apt repository](https://yazi-rs.github.io/docs/installation/#apt).
+When `~/.config/yazi/package.toml` (or the manifest in your custom Yazi config
+directory) is present, the playbook runs `ya pkg install` as your normal user
+to restore the declared plugins and flavors. It skips this step in check mode
+or when the manifest is absent. If you restore your Yazi dotfiles after running
+the playbook, run `ya pkg install` or rerun the playbook with `--tags yazi`.
 The `yazi` tasks (also included in the `packages` tag) install `file`, FFmpeg,
 non-standalone `7zip`, `jq`, `poppler-utils`, `resvg`, ImageMagick, `wl-clipboard`
 for Wayland, and `xclip` for X11. Existing base packages provide `fzf`, `fd-find`,

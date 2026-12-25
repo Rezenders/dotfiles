@@ -52,6 +52,16 @@
       ansible.builtin.import_tasks: tasks/applications.yml
       tags: applications
 
+    - name: Install Logseq OG
+      ansible.builtin.import_tasks: tasks/logseq.yml
+      when: install_personal_apps | bool
+      tags: [applications, logseq]
+
+    - name: Install JabRef
+      ansible.builtin.import_tasks: tasks/jabref.yml
+      when: install_personal_apps | bool
+      tags: [applications, jabref]
+
     - name: Install Tree-sitter CLI and configure Cargo PATH
       ansible.builtin.import_tasks: tasks/tree_sitter.yml
       tags: tree_sitter
@@ -93,3 +103,10 @@
           - apply
       when: apply_gnome_shortcuts | bool
       tags: gnome_shortcuts
+
+  handlers:
+    - name: Refresh the user desktop database
+      ansible.builtin.command:
+        argv:
+          - update-desktop-database
+          - "{{ workstation_home }}/.local/share/applications"

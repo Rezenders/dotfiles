@@ -6,6 +6,22 @@
     state: "{{ package_state }}"
   tags: packages
 
+- name: Check for the user's Yazi package manifest
+  ansible.builtin.stat:
+    path: "{{ lookup('ansible.builtin.env', 'YAZI_CONFIG_HOME') or ((lookup('ansible.builtin.env', 'XDG_CONFIG_HOME') or (workstation_home ~ '/.config')) ~ '/yazi') }}/package.toml"
+  register: yazi_package_manifest
+
+- name: Install plugins and flavors declared in the Yazi manifest
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/ya
+      - pkg
+      - install
+  when:
+    - yazi_package_manifest.stat.isreg | default(false)
+    - not ansible_check_mode
+  changed_when: true
+
 - name: Create the user's Nerd Font directory
   ansible.builtin.file:
     path: "{{ workstation_home }}/.local/share/fonts/NerdFontsSymbolsOnly"
