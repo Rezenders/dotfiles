@@ -164,7 +164,17 @@ upstream amd64 `.deb`, with dependencies resolved by APT. The server profile
 skips it. Run with `--tags jabref` to install only JabRef. The package download
 and installation are skipped in check mode.
 
-Task tags are `repositories`, `packages`, `applications`, `logseq`, `jabref`, `tree_sitter`, `zoxide`, `tdf`, `pi`,
+The personal and work profiles also install the JabKit CLI from the upstream
+Linux amd64 main build. The bundle and its libraries stay together in
+`~/.local/opt/jabkit`, with a launcher at `~/.local/bin/jabkit`. Existing
+installs aren't automatically updated. To install just JabKit without sudo:
+
+```bash
+ansible-playbook ~/.config/workstation/workstation.yml -i localhost, --tags jabkit
+~/.local/bin/jabkit --help
+```
+
+Task tags are `repositories`, `packages`, `applications`, `logseq`, `jabref`, `jabkit`, `tree_sitter`, `zoxide`, `tdf`, `pi`,
 `betterleaks`, `yazi`, `docker`, `services`, and `gnome_shortcuts`. Docker and Yazi require their apt sources to be
 configured first:
 

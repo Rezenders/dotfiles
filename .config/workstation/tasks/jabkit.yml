@@ -1,0 +1,61 @@
+---
+- name: Create user directories for JabKit
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ workstation_home }}/.local/opt"
+    - "{{ workstation_home }}/.local/bin"
+
+- name: Install the JabKit native bundle
+  when: not ansible_check_mode
+  block:
+    - name: Check for a directory at the JabKit launcher path
+      ansible.builtin.stat:
+        path: "{{ workstation_home }}/.local/bin/jabkit"
+        follow: true
+      register: jabkit_launcher
+
+    - name: Require a non-directory launcher path
+      ansible.builtin.assert:
+        that: not (jabkit_launcher.stat.isdir | default(false))
+        fail_msg: >-
+          {{ workstation_home }}/.local/bin/jabkit is a directory, but the launcher
+          needs that path. Move the directory to a backup location and rerun with
+          --tags jabkit. The playbook will not delete it.
+
+    - name: Check for the installed JabKit executable
+      ansible.builtin.stat:
+        path: "{{ workstation_home }}/.local/opt/jabkit/jabkit"
+      register: jabkit_binary
+
+    - name: Download and extract JabKit if not installed
+      when: not jabkit_binary.stat.exists
+      block:
+        - name: Create a user-owned JabKit download cache
+          ansible.builtin.file:
+            path: "{{ workstation_home }}/.cache/workstation/jabkit"
+            state: directory
+            mode: "0700"
+
+        - name: Download the JabKit Linux amd64 archive
+          ansible.builtin.get_url:
+            url: https://builds.jabref.org/main/linux-amd64/tools/jabkit-native_linux.tar.gz
+            dest: "{{ workstation_home }}/.cache/workstation/jabkit/jabkit-native_linux.tar.gz"
+            mode: "0600"
+            timeout: 120
+
+        - name: Extract JabKit with its bundled libraries
+          ansible.builtin.unarchive:
+            src: "{{ workstation_home }}/.cache/workstation/jabkit/jabkit-native_linux.tar.gz"
+            dest: "{{ workstation_home }}/.local/opt"
+            remote_src: true
+
+    - name: Install the JabKit launcher in ~/.local/bin
+      ansible.builtin.copy:
+        dest: "{{ workstation_home }}/.local/bin/jabkit"
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          exec {{ (workstation_home ~ '/.local/opt/jabkit/jabkit') | quote }} "$@"

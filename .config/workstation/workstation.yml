@@ -62,6 +62,11 @@
       when: install_personal_apps | bool
       tags: [applications, jabref]
 
+    - name: Install JabKit
+      ansible.builtin.import_tasks: tasks/jabkit.yml
+      when: install_personal_apps | bool
+      tags: [applications, jabkit]
+
     - name: Install Tree-sitter CLI and configure Cargo PATH
       ansible.builtin.import_tasks: tasks/tree_sitter.yml
       tags: tree_sitter
