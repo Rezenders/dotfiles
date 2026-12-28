@@ -234,4 +234,163 @@ function M.links(line)
   return found
 end
 
+local function skip_edn_ws(s, i)
+  local len = #s
+  while i <= len do
+    local ch = s:sub(i, i)
+    if ch:match '%s' or ch == ',' then
+      i = i + 1
+    elseif ch == ';' then
+      local nl = s:find('\n', i + 1, true)
+      i = nl and (nl + 1) or (len + 1)
+    else
+      break
+    end
+  end
+  return i
+end
+
+local function read_edn_form(s, i)
+  i = skip_edn_ws(s, i)
+  local len = #s
+  if i > len then return nil end
+  local ch = s:sub(i, i)
+  if ch == '#' and s:sub(i + 1, i + 1) == '_' then
+    local next_i, err = read_edn_form(s, i + 2)
+    if not next_i then return nil, err or 'Malformed Logseq query block' end
+    return read_edn_form(s, next_i)
+  elseif ch == "'" then
+    local next_i, err, kind, slice = read_edn_form(s, i + 1)
+    if not next_i then return nil, err or 'Malformed Logseq query block' end
+    return next_i, nil, kind, slice
+  elseif ch == '"' then
+    local j = i + 1
+    while j <= len do
+      local c = s:sub(j, j)
+      if c == '\\' then
+        j = j + 2
+      elseif c == '"' then
+        return j + 1, nil, 'string', s:sub(i, j)
+      else
+        j = j + 1
+      end
+    end
+    return nil, 'Malformed Logseq query block'
+  elseif ch == '[' or ch == '(' or ch == '{' or (ch == '#' and s:sub(i + 1, i + 1) == '{') then
+    local open_pos = ch == '#' and (i + 1) or i
+    local open_ch = s:sub(open_pos, open_pos)
+    local close_ch = open_ch == '[' and ']' or open_ch == '(' and ')' or '}'
+    local j = open_pos + 1
+    while true do
+      j = skip_edn_ws(s, j)
+      if j > len then return nil, 'Malformed Logseq query block' end
+      if s:sub(j, j) == close_ch then return j + 1, nil, open_ch, s:sub(i, j) end
+      local next_j, err = read_edn_form(s, j)
+      if not next_j then return nil, err or 'Malformed Logseq query block' end
+      j = next_j
+    end
+  elseif ch == ']' or ch == ')' or ch == '}' then
+    return nil, 'Malformed Logseq query block'
+  else
+    local j = i
+    while j <= len do
+      local c = s:sub(j, j)
+      if c:match '[%s,;%"%(%)%[%]%{%}]' then break end
+      j = j + 1
+    end
+    return j, nil, 'atom', s:sub(i, j - 1)
+  end
+end
+
+local function parse_edn_vector(slice)
+  local items = {}
+  local i, len = 2, #slice - 1
+  while true do
+    i = skip_edn_ws(slice, i)
+    if i > len then break end
+    local next_i, err, _, raw = read_edn_form(slice, i)
+    if not next_i then return nil, err or 'Malformed Logseq query block' end
+    items[#items + 1] = vim.trim(raw)
+    i = next_i
+  end
+  return items
+end
+
+local function parse_query_block(body_lines)
+  local body = vim.trim(table.concat(body_lines, '\n'))
+  if body == '' then return { error = 'Empty Logseq query' } end
+  local next_i, err, kind, slice = read_edn_form(body, 1)
+  if not next_i then return { error = err or 'Malformed Logseq query block' } end
+  if skip_edn_ws(body, next_i) <= #body then return { error = 'Malformed Logseq query block' } end
+  if kind == '[' then return { datalog = vim.trim(slice), inputs = {}, key = body } end
+  if kind ~= '{' then return { error = 'Malformed Logseq query block' } end
+
+  local datalog, inputs = nil, {}
+  local i, len = 2, #slice - 1
+  while true do
+    i = skip_edn_ws(slice, i)
+    if i > len then break end
+    local key_next, kerr, _, key_raw = read_edn_form(slice, i)
+    if not key_next then return { error = kerr or 'Malformed Logseq query block' } end
+    local val_next, verr, val_kind, val_raw = read_edn_form(slice, key_next)
+    if not val_next then return { error = verr or 'Malformed Logseq query block' } end
+    if key_raw == ':query' then
+      if val_kind ~= '[' then return { error = 'Malformed Logseq query block' } end
+      datalog = vim.trim(val_raw)
+    elseif key_raw == ':inputs' then
+      if val_kind ~= '[' then return { error = 'Malformed Logseq query block' } end
+      local parsed_inputs, ierr = parse_edn_vector(val_raw)
+      if not parsed_inputs then return { error = ierr } end
+      inputs = parsed_inputs
+    end
+    i = val_next
+  end
+  if not datalog or datalog == '' then return { error = 'Empty Logseq query' } end
+  return { datalog = datalog, inputs = inputs, key = body }
+end
+
+function M.query_blocks(lines, fences)
+  local blocks = {}
+  local open
+  for row, line in ipairs(lines) do
+    local text = strip_marker((line:gsub('^%s*', '')))
+    local upper = text:upper()
+    if open then
+      if upper:match '^#%+END_QUERY%s*$' then
+        local body_lines = {}
+        for i = open.first_row + 1, row - 1 do
+          body_lines[#body_lines + 1] = lines[i]
+        end
+        local parsed = parse_query_block(body_lines)
+        blocks[#blocks + 1] = {
+          kind = 'query',
+          query_type = 'datalog',
+          first_row = open.first_row,
+          last_row = row,
+          render_row = row,
+          value = parsed.key or ('unparsed:' .. open.first_row),
+          datalog = parsed.datalog,
+          inputs = parsed.inputs,
+          error = parsed.error,
+        }
+        open = nil
+      end
+    elseif not (fences and fences[row]) and upper:match '^#%+BEGIN_QUERY%s*$' then
+      open = { first_row = row }
+    end
+  end
+  if open then
+    blocks[#blocks + 1] = {
+      kind = 'query',
+      query_type = 'datalog',
+      first_row = open.first_row,
+      last_row = #lines,
+      render_row = #lines,
+      value = 'unclosed:' .. open.first_row,
+      error = 'Unclosed Logseq query block',
+    }
+  end
+  return blocks
+end
+
 return M

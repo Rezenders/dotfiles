@@ -47,7 +47,7 @@ function M.setup()
   vim.o.updatetime = 250
 
   -- Decrease mapped sequence wait time
-  vim.o.timeoutlen = 600
+  vim.o.timeoutlen = 200
 
   -- Configure how new splits should be opened
   vim.o.splitright = true

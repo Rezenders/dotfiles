@@ -237,6 +237,72 @@ local function run()
   requests[14].reply { path = root }
   requests[15].reply { error = 'mock malformed result' }
   assert(failure == 'Unexpected Logseq query results')
+
+  local parsed_blocks = graph.query_blocks({
+    '```md',
+    '#+BEGIN_QUERY',
+    '{:query [:find ?b :where [?b :block/marker "DOING"]]}',
+    '#+END_QUERY',
+    '```',
+    '- #+BEGIN_QUERY',
+    '  ; comment',
+    '  {:title "Tasks"',
+    '   :query [:find (pull ?b [*]) :in $ ?d ?s ?p :where [?b :block/marker "TODO"]]',
+    '   :inputs [:+7d "ok" :current-page]}',
+    '  #+END_QUERY',
+    '#+BEGIN_QUERY',
+    '{:title "No query"}',
+    '#+END_QUERY',
+    '#+BEGIN_QUERY',
+    '{:query [:find ?b]}',
+  }, graph.fences {
+    '```md',
+    '#+BEGIN_QUERY',
+    '{:query [:find ?b :where [?b :block/marker "DOING"]]}',
+    '#+END_QUERY',
+    '```',
+    '- #+BEGIN_QUERY',
+    '  ; comment',
+    '  {:title "Tasks"',
+    '   :query [:find (pull ?b [*]) :in $ ?d ?s ?p :where [?b :block/marker "TODO"]]',
+    '   :inputs [:+7d "ok" :current-page]}',
+    '  #+END_QUERY',
+    '#+BEGIN_QUERY',
+    '{:title "No query"}',
+    '#+END_QUERY',
+    '#+BEGIN_QUERY',
+    '{:query [:find ?b]}',
+  })
+  assert(#parsed_blocks == 3)
+  assert(parsed_blocks[1].first_row == 6 and parsed_blocks[1].last_row == 11)
+  assert(vim.deep_equal(parsed_blocks[1].inputs, { ':+7d', '"ok"', ':current-page' }))
+  assert(parsed_blocks[2].error == 'Empty Logseq query')
+  assert(parsed_blocks[3].error == 'Unclosed Logseq query block')
+
+  local dashboard = write(root .. '/pages/Task___Dashboard.md', {
+    '- #+BEGIN_QUERY',
+    '  {:title "Tasks"',
+    '   :query [:find (pull ?b [*]) :in $ ?d ?p :where [?b :block/marker "DOING"]]',
+    '   :inputs [:+7d :current-page]}',
+    '  #+END_QUERY',
+  })
+  local dash_buf = edit(dashboard)
+  assert(rendered(dash_buf):find('Run query with <leader>go', 1, true))
+  follow(3, ':find')
+  assert(#requests == 16 and requests[16].method == 'logseq.App.getCurrentGraph')
+  requests[16].reply { path = root }
+  assert(#requests == 17 and requests[17].method == 'logseq.DB.datascriptQuery')
+  assert(type(requests[17].args[2]) == 'number' and requests[17].args[3] == 'task/dashboard')
+  requests[17].reply { { { content = 'Datalog task', page = { id = 42 } } } }
+  assert(#requests == 18 and requests[18].method == 'logseq.DB.datascriptQuery')
+  requests[18].reply { { 42, 'rock' } }
+  assert(#requests == 19 and requests[19].method == 'logseq.App.getCurrentGraph')
+  requests[19].reply { path = root }
+  assert(rendered(dash_buf):find('Datalog task', 1, true))
+  follow(5, 'END_QUERY')
+  assert(#requests == 20 and requests[20].method == 'logseq.App.getCurrentGraph')
+  requests[20].reply { path = root }
+  assert(#selection.entries == 1 and selection.entries[1].path == rock)
 end
 
 local function run_discovery()

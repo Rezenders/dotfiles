@@ -62,6 +62,7 @@ function M.setup(config)
       state.lines = api.nvim_buf_get_lines(buf, 0, -1, false)
       state.fences = graph.fences(state.lines)
       state.macros = {}
+      state.query_blocks = graph.query_blocks(state.lines, state.fences)
       local current_queries = {}
       for row, line in ipairs(state.lines) do
         local macro = not state.fences[row] and graph.macro(line)
@@ -69,6 +70,10 @@ function M.setup(config)
           state.macros[row] = macro
           if macro.kind == 'query' and not macro.error then current_queries[macro.value] = true end
         end
+      end
+      for _, block in ipairs(state.query_blocks) do
+        state.macros[block.render_row] = block
+        if not block.error then current_queries[block.value] = true end
       end
       for value in pairs(state.queries) do
         if not current_queries[value] then state.queries[value] = nil end
@@ -91,7 +96,7 @@ function M.setup(config)
     local trees = {}
     for row, macro in pairs(state.macros) do
       local output, message = {}, macro.error
-      local indent = vim.fn.strdisplaywidth(state.lines[row]:match '^%s*' or '') + 2
+      local indent = vim.fn.strdisplaywidth(state.lines[macro.first_row or row]:match '^%s*' or '') + 2
       local prefix = string.rep(' ', math.min(32, indent))
       local function add(label, hl) output[#output + 1] = { { prefix .. display(label), hl or 'LogseqTreeHint' } } end
       if not message and macro.kind == 'namespace' then
@@ -198,7 +203,13 @@ function M.setup(config)
     end)
   end
 
-  local function run_query(buf, state, value)
+  local function page_name_for(state)
+    local stem = vim.fn.fnamemodify(state.path, ':t:r')
+    return (stem:gsub('___', '/'))
+  end
+
+  local function run_query(buf, state, macro)
+    local value = macro.value
     if state.queries[value] and state.queries[value].running then return end
     local pending = { running = true, message = 'Running Logseq query…' }
     state.queries[value] = pending
@@ -208,7 +219,16 @@ function M.setup(config)
       snapshot(buf, state)
       return state.queries[value] == pending
     end
-    query.run(state.workspace.query_opts, value, function(result, err)
+    local spec = value
+    if macro.query_type == 'datalog' then
+      spec = {
+        query_type = 'datalog',
+        datalog = macro.datalog,
+        inputs = macro.inputs,
+        page_name = page_name_for(state),
+      }
+    end
+    query.run(state.workspace.query_opts, spec, function(result, err)
       if not active() then return end
       state.queries[value] = { result = result, message = err }
       render(buf, state)
@@ -224,18 +244,26 @@ function M.setup(config)
     end, active)
   end
 
+  local function macro_at(state, row, col)
+    local macro = state.macros[row]
+    if macro and macro.first and col >= macro.first and col <= macro.last then return macro end
+    for _, block in ipairs(state.query_blocks or {}) do
+      if row >= block.first_row and row <= block.last_row then return block end
+    end
+  end
+
   local function follow(buf, state, force_query)
     if not live(buf, state) then return end
     snapshot(buf, state)
     local cursor = api.nvim_win_get_cursor(0)
     local row, col = cursor[1], cursor[2] + 1
-    local macro = state.macros[row]
-    if macro and col >= macro.first and col <= macro.last then
+    local macro = macro_at(state, row, col)
+    if macro then
       if macro.error then return notify(macro.error) end
       if macro.kind == 'query' then
         local entry = state.queries[macro.value]
         if not force_query and entry and entry.choices and #entry.choices > 0 then return select_query(buf, state, macro.value, entry) end
-        return run_query(buf, state, macro.value)
+        return run_query(buf, state, macro)
       end
       refresh_index(state.workspace)
       local tree, err = graph.namespace(state.workspace.index, macro.value)
