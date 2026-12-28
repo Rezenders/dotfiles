@@ -98,12 +98,13 @@ tex options/keymaps live in `after/ftplugin/tex.lua`. `ltex_extra.lua` is a loca
 workaround for an upstream ltex_extra.nvim bug — keep the fix here, not in the plugin checkout.
 
 ### Kitty docks (`lua/custom/kitty_docks.lua`)
-Neovim runs inside kitty and toggles side "dock" windows (Yazi, Claude, Pi) via
-`kitten @ launch --type=tab-dock`, tagging them with the user var `nvim_dock`. Hiding a
-dock calls `kitty/dock_toggle.py` (a kitten using kitty internal APIs) to park the window
-in a hidden `NVIM docks [<id>]` tab and restore it later with its original `DockSpec`,
-so the child process keeps running. Yazi's editor opener is configured separately
-in `~/.config/yazi/yazi.toml`: `scripts/edit-in-nvim` uses checked RPC calls with
+Neovim runs inside Kitty and toggles side docks via `kitten @ launch --type=tab-dock`,
+tagging them with the user var `nvim_dock`. Hiding a Pi or Claude dock calls
+`kitty/dock_toggle.py` to park it in an `NVIM docks [<id>]` tab and later restore its
+original `DockSpec`. Herdr instead keeps its processes alive independently of the
+Kitty client; `<leader>thl` closes or reattaches that client without parking it.
+See `HERDR_DOCK.md` for the workflow and `Ctrl+h/j/k/l` handoff. Yazi's editor
+opener is configured separately in `~/.config/yazi/yazi.toml`: `scripts/edit-in-nvim` uses checked RPC calls with
 2-second deadlines and safely escaped absolute filenames. Failed RPC falls back
 to standalone Neovim without a deadline; failed Kitty focus never opens a second
 editor. The standalone child drops stale Yazi owner/server environment variables.
@@ -176,6 +177,7 @@ nvim --clean -l tests/logseq.lua       # offline graph, extmarks, file links and
 nvim --clean -l tests/formatting.lua   # installed Conform + StyLua/Ruff/Prettier; temp project configs and mocked Ruby/TexLab
 nvim --clean -l tests/lsp_tools.lua    # formatter installation vs actual LSP server registration
 nvim --clean -l tests/integrations.lua # Kitty/image guard, split launches, Pi/Claude mappings
+nvim --clean -l tests/kitty_docks.lua   # Herdr launch/detach and existing dock policies
 nvim --clean -l tests/snacks_math.lua # inline sizing, display bullets, and untouched placement paths
 nvim --clean -l tests/snacks_markdown.lua # preview toggle, async discovery, and manual hover
 nvim --clean -l tests/diagnostic_list.lua # diagnostic location-list filtering
@@ -190,6 +192,7 @@ nvim --clean -l tests/linting.lua       # linter configuration and unchanged aut
 nvim --clean -l tests/health.lua        # health diagnostics with mocked tools/processes
 nvim --clean -l tests/file_autocmds.lua # cursor restoration and safe parent-directory creation
 kitty +runpy 'import runpy; runpy.run_path("tests/kitty_dock_toggle.py", run_name="__main__")'
+kitty +runpy 'import runpy; runpy.run_path("tests/kitty_herdr_navigate.py", run_name="__main__")'
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s ~/.config/yazi/tests -v
 ```
 

@@ -1,4 +1,4 @@
--- Kitty dock management: toggle side "dock" windows for Yazi, Claude, and Pi.
+-- Kitty dock management: toggle side docks for Yazi, Claude, Pi, and Herdr.
 local M = {}
 
 -- Identify docks by application and owning Neovim window.
@@ -51,7 +51,8 @@ function M.kitty_dock(kind, edge, size, launch_env, cmd)
       end
     end
     if existing then
-      if kind == 'yazi' then
+      if kind == 'yazi' or kind == 'herdr' then
+        -- Herdr's server keeps its panes alive after this client closes.
         run({ 'close-window', '--match=id:' .. existing }, done)
       else
         run({ 'kitten', dock_helper, owner, tostring(existing) }, done)
@@ -74,13 +75,16 @@ function M.kitty_dock(kind, edge, size, launch_env, cmd)
       '--cwd=' .. vim.fn.getcwd(),
       '--var=nvim_dock=' .. tag,
     }
-    -- if kind == 'yazi' then
-    --   args[#args + 1] = '--keep-focus'
-    -- end
+    if kind == 'herdr' then args[#args + 1] = '--keep-focus' end
     for key, value in pairs(env) do
       args[#args + 1] = '--env=' .. key .. '=' .. value
     end
-    local launch_cmd = type(cmd) == 'function' and cmd() or (cmd or kind)
+    local launch_cmd = cmd or kind
+    if type(cmd) == 'function' then launch_cmd = cmd() end
+    if not launch_cmd then
+      done()
+      return
+    end
     if type(launch_cmd) == 'table' then
       vim.list_extend(args, launch_cmd)
     else
@@ -139,6 +143,17 @@ function M.setup()
   vim.keymap.set('n', '<leader>tpl', function()
     M.kitty_dock('pi', 'left', '25%', function() return {} end, function() return M.make_dock_launcher 'pi' end)
   end, { desc = 'Toggle Pi dock left' })
+
+  vim.keymap.set('n', '<leader>thl', function()
+    M.kitty_dock('herdr', 'left', '40%', function() return { PATH = vim.env.PATH } end, function()
+      local exe = vim.fn.exepath 'herdr'
+      if exe == '' then
+        vim.notify('Herdr is not on PATH', vim.log.levels.WARN)
+        return
+      end
+      return { vim.fn.fnamemodify(exe, ':p'), '--session', 'nvim' }
+    end)
+  end, { desc = 'Toggle Herdr dock left' })
 end
 
 return M
